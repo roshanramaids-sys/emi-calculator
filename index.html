@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMI Calculator — Loan Repayment Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1A2333;
+    --ink-soft: #232E42;
+    --paper: #FAF7F1;
+    --paper-dim: #F1ECE2;
+    --gold: #C9A24B;
+    --gold-dim: #9c7e3c;
+    --slate: #5C6B7A;
+    --slate-light: #8B97A4;
+    --green: #3F7D58;
+    --red: #B0503F;
+    --line: #2C3850;
+    --line-light: #E3DCCB;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  header.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+  }
+
+  .brand-mark {
+    font-family: 'Source Serif 4', serif;
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  h1.title {
+    font-family: 'Source Serif 4', serif;
+    font-weight: 700;
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1.05;
+    margin-top: 8px;
+    max-width: 600px;
+  }
+
+  .subtitle {
+    color: var(--slate-light);
+    font-size: 16px;
+    margin-top: 10px;
+    max-width: 480px;
+  }
+
+  .author-card {
+    text-align: right;
+    font-size: 13px;
+    color: var(--slate-light);
+    border-right: 2px solid var(--gold);
+    padding-right: 16px;
+  }
+  .author-card .name {
+    font-family: 'Source Serif 4', serif;
+    font-size: 17px;
+    color: var(--paper);
+    font-weight: 600;
+  }
+  .author-card a { color: var(--gold); text-decoration: none; }
+  .author-card a:hover { text-decoration: underline; }
+
+  /* Main grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  @media (max-width: 880px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--ink-soft);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 32px;
+  }
+
+  .panel h2 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .panel h2 .eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .field { margin-bottom: 22px; }
+  .field label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--slate-light);
+    margin-bottom: 8px;
+    letter-spacing: 0.02em;
+  }
+  .field label .val {
+    color: var(--gold);
+    font-weight: 600;
+    font-family: 'Source Serif 4', serif;
+    font-size: 14px;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    background: var(--ink);
+    border: 1px solid var(--line);
+    color: var(--paper);
+    font-family: 'Source Serif 4', serif;
+    font-size: 22px;
+    padding: 12px 14px;
+    border-radius: 3px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="number"]:focus {
+    border-color: var(--gold);
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    margin-top: 10px;
+    -webkit-appearance: none;
+    height: 3px;
+    background: var(--line);
+    border-radius: 2px;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--gold);
+    cursor: pointer;
+    border: 2px solid var(--ink);
+  }
+  input[type="range"]:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px dashed var(--line);
+    margin: 28px 0;
+  }
+
+  .prepay-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--slate-light);
+    cursor: pointer;
+    user-select: none;
+    margin-bottom: 18px;
+  }
+  .prepay-toggle input { width: 16px; height: 16px; accent-color: var(--gold); cursor: pointer; }
+
+  #prepayFields { display: none; }
+  #prepayFields.show { display: block; }
+
+  /* Result / receipt card */
+  .receipt {
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  .receipt::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background-image: radial-gradient(circle, var(--ink) 3px, transparent 3.5px);
+    background-size: 16px 6px;
+    background-position: -4px 0;
+  }
+
+  .receipt-inner { padding: 40px 36px 32px; }
+
+  .receipt .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    font-weight: 600;
+  }
+
+  .emi-figure {
+    font-family: 'Source Serif 4', serif;
+    font-weight: 700;
+    font-size: clamp(40px, 6vw, 56px);
+    margin: 8px 0 4px;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .emi-figure span.unit { font-size: 18px; color: var(--slate); font-weight: 500; }
+
+  .emi-sub { font-size: 13px; color: var(--slate); margin-bottom: 28px; }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    padding: 20px 0;
+    border-top: 1px solid var(--line-light);
+  }
+  .stat-row .stat label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--slate);
+    margin-bottom: 4px;
+  }
+  .stat-row .stat .v {
+    font-family: 'Source Serif 4', serif;
+    font-size: 19px;
+    font-weight: 600;
+  }
+
+  /* chart */
+  .chart-block { padding: 24px 0 4px; border-top: 1px solid var(--line-light); }
+  .chart-block .label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--slate);
+    margin-bottom: 10px;
+  }
+  .bar-track {
+    width: 100%;
+    height: 14px;
+    border-radius: 7px;
+    overflow: hidden;
+    display: flex;
+    background: var(--line-light);
+  }
+  .bar-principal { background: var(--green); height: 100%; transition: width 0.3s ease; }
+  .bar-interest { background: var(--gold); height: 100%; transition: width 0.3s ease; }
+  .legend { display: flex; gap: 18px; margin-top: 10px; font-size: 12px; color: var(--slate); }
+  .legend .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+
+  .prepay-result {
+    margin-top: 22px;
+    padding: 16px 18px;
+    background: rgba(63, 125, 88, 0.08);
+    border: 1px solid rgba(63, 125, 88, 0.3);
+    border-radius: 4px;
+    font-size: 13.5px;
+    color: var(--ink);
+    display: none;
+  }
+  .prepay-result.show { display: block; }
+  .prepay-result b { color: var(--green); font-family: 'Source Serif 4', serif; font-size: 15px; }
+
+  .receipt-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 26px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 18px;
+    border-radius: 3px;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--ink); color: var(--paper); }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-ghost { background: transparent; border: 1px solid var(--ink); color: var(--ink); }
+  .btn-ghost:hover { background: rgba(0,0,0,0.04); }
+
+  /* Amortization table */
+  .schedule-section {
+    margin-top: 32px;
+    background: var(--ink-soft);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 28px 32px;
+  }
+  .schedule-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .schedule-head h2 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .schedule-head .toggle-icon {
+    font-size: 13px;
+    color: var(--gold);
+    border: 1px solid var(--line);
+    padding: 6px 12px;
+    border-radius: 3px;
+  }
+  #scheduleBody { display: none; margin-top: 22px; }
+  #scheduleBody.show { display: block; }
+
+  table.amort {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  table.amort thead th {
+    text-align: right;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--slate-light);
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  table.amort thead th:first-child { text-align: left; }
+  table.amort tbody td {
+    text-align: right;
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-family: 'Source Serif 4', serif;
+  }
+  table.amort tbody td:first-child {
+    text-align: left;
+    font-family: 'Inter', sans-serif;
+    color: var(--slate-light);
+  }
+  table.amort tbody tr.prepay-row td { color: var(--gold); font-weight: 600; }
+  .table-scroll { max-height: 420px; overflow-y: auto; border: 1px solid var(--line); border-radius: 3px; }
+
+  /* Manual section */
+  .manual {
+    margin-top: 40px;
+    background: var(--ink-soft);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 36px 40px;
+  }
+  .manual h2 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 24px;
+    margin-bottom: 6px;
+  }
+  .manual .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .manual-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 28px;
+    margin-top: 28px;
+  }
+  .manual-grid .step {
+    border-left: 2px solid var(--gold);
+    padding-left: 16px;
+  }
+  .manual-grid .step .num {
+    font-family: 'Source Serif 4', serif;
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .manual-grid .step h3 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 16px;
+    margin: 6px 0 6px;
+  }
+  .manual-grid .step p {
+    font-size: 13.5px;
+    color: var(--slate-light);
+    line-height: 1.6;
+  }
+  .formula-box {
+    margin-top: 28px;
+    background: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 20px 24px;
+    font-family: 'Source Serif 4', serif;
+    font-size: 16px;
+    color: var(--gold);
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+  .formula-box .key {
+    margin-top: 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    color: var(--slate-light);
+    text-align: left;
+    line-height: 1.8;
+  }
+
+  footer.bottom {
+    margin-top: 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--slate-light);
+  }
+
+  .heroes-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--gold);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 11px 20px;
+    border-radius: 3px;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+    transition: opacity 0.15s;
+  }
+  .heroes-btn:hover { opacity: 0.85; }
+
+  @media print {
+    body { background: white; color: black; }
+    .panel, .manual, .schedule-section, footer.bottom, header.top { display: none !important; }
+    .receipt { box-shadow: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="brand-mark">Loan Ledger</div>
+      <h1 class="title">EMI Calculator</h1>
+      <p class="subtitle">Work out your monthly payment, see the full repayment schedule, and check how much a lump-sum prepayment could save you.</p>
+    </div>
+    <div class="author-card">
+      <div class="name">Roshan Ram M</div>
+      <div><a href="mailto:roshanram.aids@gmail.com">roshanram.aids@gmail.com</a></div>
+    </div>
+  </header>
+
+  <div class="main-grid">
+
+    <!-- INPUT PANEL -->
+    <div class="panel">
+      <h2><span class="eyebrow">Step 1</span> Loan details</h2>
+
+      <div class="field">
+        <label>Loan amount <span class="val" id="amountLabel">₹5,00,000</span></label>
+        <input type="number" id="amount" value="500000" min="1000" step="1000">
+        <input type="range" id="amountRange" min="10000" max="10000000" step="10000" value="500000">
+      </div>
+
+      <div class="field">
+        <label>Interest rate (annual) <span class="val" id="rateLabel">9.5%</span></label>
+        <input type="number" id="rate" value="9.5" min="0.1" max="36" step="0.1">
+        <input type="range" id="rateRange" min="1" max="24" step="0.1" value="9.5">
+      </div>
+
+      <div class="field">
+        <label>Tenure (months) <span class="val" id="tenureLabel">60 mo</span></label>
+        <input type="number" id="tenure" value="60" min="1" max="480" step="1">
+        <input type="range" id="tenureRange" min="3" max="360" step="1" value="60">
+      </div>
+
+      <hr class="divider">
+
+      <label class="prepay-toggle">
+        <input type="checkbox" id="prepayToggle">
+        Add a one-time prepayment to see the savings
+      </label>
+
+      <div id="prepayFields">
+        <div class="field">
+          <label>Prepayment amount <span class="val" id="prepayAmountLabel">₹50,000</span></label>
+          <input type="number" id="prepayAmount" value="50000" min="0" step="1000">
+        </div>
+        <div class="field">
+          <label>Applied after month number <span class="val" id="prepayMonthLabel">12</span></label>
+          <input type="number" id="prepayMonth" value="12" min="1" step="1">
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT RECEIPT -->
+    <div class="receipt">
+      <div class="receipt-inner">
+        <div class="eyebrow">Monthly instalment</div>
+        <div class="emi-figure"><span class="unit">₹</span><span id="emiValue">10,501</span></div>
+        <div class="emi-sub" id="emiContext">for 60 months at 9.5% annual interest</div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <label>Principal</label>
+            <div class="v" id="statPrincipal">₹5,00,000</div>
+          </div>
+          <div class="stat">
+            <label>Total interest</label>
+            <div class="v" id="statInterest">₹1,30,056</div>
+          </div>
+          <div class="stat">
+            <label>Total payment</label>
+            <div class="v" id="statTotal">₹6,30,056</div>
+          </div>
+          <div class="stat">
+            <label>Payoff date</label>
+            <div class="v" id="statPayoff">—</div>
+          </div>
+        </div>
+
+        <div class="chart-block">
+          <div class="label-row">
+            <span>Principal vs interest</span>
+            <span id="chartPct">79% / 21%</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-principal" id="barPrincipal" style="width:79%"></div>
+            <div class="bar-interest" id="barInterest" style="width:21%"></div>
+          </div>
+          <div class="legend">
+            <span><span class="dot" style="background:var(--green)"></span>Principal</span>
+            <span><span class="dot" style="background:var(--gold)"></span>Interest</span>
+          </div>
+        </div>
+
+        <div class="prepay-result" id="prepayResult">
+          By prepaying <b id="prepayResultAmt">₹50,000</b> after month <span id="prepayResultMonth">12</span>,
+          you save approximately <b id="prepaySavedInterest">₹0</b> in interest and finish
+          <b id="prepaySavedMonths">0 months</b> earlier.
+        </div>
+
+        <div class="receipt-actions">
+          <button class="btn btn-primary" onclick="window.print()">Download / print summary</button>
+          <button class="btn btn-ghost" id="copyBtn">Copy summary</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AMORTIZATION SCHEDULE -->
+  <div class="schedule-section">
+    <div class="schedule-head" id="scheduleToggle">
+      <h2>Month-by-month repayment schedule</h2>
+      <span class="toggle-icon" id="scheduleIcon">Show table</span>
+    </div>
+    <div id="scheduleBody">
+      <div class="table-scroll">
+        <table class="amort">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>EMI</th>
+              <th>Principal</th>
+              <th>Interest</th>
+              <th>Balance</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANUAL -->
+  <div class="manual">
+    <span class="eyebrow">How it works</span>
+    <h2>User manual</h2>
+
+    <div class="manual-grid">
+      <div class="step">
+        <div class="num">01</div>
+        <h3>Enter your loan details</h3>
+        <p>Type the loan amount, the annual interest rate your lender quoted, and the tenure in months. You can also drag the sliders for quick adjustments — the figures update instantly.</p>
+      </div>
+      <div class="step">
+        <div class="num">02</div>
+        <h3>Read the result card</h3>
+        <p>The card on the right shows your fixed monthly EMI, total interest you'll pay over the loan, and the total amount repaid (principal + interest), plus the expected payoff date.</p>
+      </div>
+      <div class="step">
+        <div class="num">03</div>
+        <h3>Check the schedule</h3>
+        <p>Open "Month-by-month repayment schedule" to see exactly how much of each EMI goes to principal vs interest, and how your outstanding balance shrinks over time.</p>
+      </div>
+      <div class="step">
+        <div class="num">04</div>
+        <h3>Try a prepayment</h3>
+        <p>Tick "Add a one-time prepayment" and enter an extra lump sum plus the month you'd pay it. The tool recalculates your new schedule and shows the interest and time you'd save.</p>
+      </div>
+      <div class="step">
+        <div class="num">05</div>
+        <h3>Save your summary</h3>
+        <p>Use "Download / print summary" to get a clean, printable version of your result card for your records, or "Copy summary" to paste the figures anywhere as text.</p>
+      </div>
+    </div>
+
+    <div class="formula-box">
+      EMI = P × r × (1 + r)ⁿ ÷ [(1 + r)ⁿ − 1]
+      <div class="key">
+        P = principal (loan amount)<br>
+        r = monthly interest rate (annual rate ÷ 12 ÷ 100)<br>
+        n = tenure in months<br>
+        This is the standard reducing-balance EMI formula used by Indian banks and NBFCs.
+      </div>
+    </div>
+  </div>
+
+  <footer class="bottom">
+    <div>EMI Calculator — built by Roshan Ram M for personal and educational use. Figures are estimates; consult your lender for exact terms.</div>
+    <a class="heroes-btn" href="https://digitalheroesco.com" target="_blank" rel="noopener">Built for Digital Heroes</a>
+  </footer>
+
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
+  const fmtPlain = n => Math.round(n).toLocaleString('en-IN');
+
+  const amount = $('amount'), amountRange = $('amountRange');
+  const rate = $('rate'), rateRange = $('rateRange');
+  const tenure = $('tenure'), tenureRange = $('tenureRange');
+  const prepayToggle = $('prepayToggle'), prepayFields = $('prepayFields');
+  const prepayAmount = $('prepayAmount'), prepayMonth = $('prepayMonth');
+
+  function syncPair(numInput, rangeInput, decimals) {
+    numInput.addEventListener('input', () => { rangeInput.value = numInput.value; calculate(); });
+    rangeInput.addEventListener('input', () => { numInput.value = rangeInput.value; calculate(); });
+  }
+  syncPair(amount, amountRange);
+  syncPair(rate, rateRange);
+  syncPair(tenure, tenureRange);
+
+  prepayToggle.addEventListener('change', () => {
+    prepayFields.classList.toggle('show', prepayToggle.checked);
+    calculate();
+  });
+  prepayAmount.addEventListener('input', calculate);
+  prepayMonth.addEventListener('input', calculate);
+
+  function buildSchedule(P, annualRate, n, prepay) {
+    const r = annualRate / 12 / 100;
+    let emi;
+    if (r === 0) {
+      emi = P / n;
+    } else {
+      emi = P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+    }
+
+    let balance = P;
+    const rows = [];
+    let totalInterest = 0;
+    let month = 0;
+    const maxIterations = n + 600;
+
+    while (balance > 1 && month < maxIterations) {
+      month++;
+      const interestPart = balance * r;
+      let principalPart = emi - interestPart;
+      let actualEmi = emi;
+
+      if (principalPart > balance) {
+        principalPart = balance;
+        actualEmi = principalPart + interestPart;
+      }
+
+      balance -= principalPart;
+      let prepaid = false;
+
+      if (prepay && prepay.amount > 0 && month === prepay.month) {
+        const applied = Math.min(prepay.amount, balance);
+        balance -= applied;
+        prepaid = true;
+      }
+
+      totalInterest += interestPart;
+      rows.push({
+        month, emi: actualEmi, principal: principalPart, interest: interestPart,
+        balance: Math.max(balance, 0), prepaid
+      });
+
+      if (balance <= 1) break;
+    }
+
+    return { emi, rows, totalInterest, monthsTaken: rows.length };
+  }
+
+  function calculate() {
+    const P = parseFloat(amount.value) || 0;
+    const annualRate = parseFloat(rate.value) || 0;
+    const n = parseInt(tenure.value) || 1;
+
+    $('amountLabel').textContent = fmt(P);
+    $('rateLabel').textContent = annualRate + '%';
+    $('tenureLabel').textContent = n + ' mo';
+
+    const base = buildSchedule(P, annualRate, n, null);
+    const totalPayment = P + base.totalInterest;
+
+    $('emiValue').textContent = fmtPlain(base.emi);
+    $('emiContext').textContent = `for ${n} months at ${annualRate}% annual interest`;
+    $('statPrincipal').textContent = fmt(P);
+    $('statInterest').textContent = fmt(base.totalInterest);
+    $('statTotal').textContent = fmt(totalPayment);
+
+    const today = new Date();
+    const payoff = new Date(today.getFullYear(), today.getMonth() + base.monthsTaken, today.getDate());
+    $('statPayoff').textContent = payoff.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+
+    const pPct = Math.round((P / totalPayment) * 100);
+    const iPct = 100 - pPct;
+    $('barPrincipal').style.width = pPct + '%';
+    $('barInterest').style.width = iPct + '%';
+    $('chartPct').textContent = `${pPct}% / ${iPct}%`;
+
+    let scheduleRows = base.rows;
+    let prepayInfo = null;
+
+    if (prepayToggle.checked) {
+      const pAmt = parseFloat(prepayAmount.value) || 0;
+      const pMonth = parseInt(prepayMonth.value) || 1;
+      $('prepayAmountLabel').textContent = fmt(pAmt);
+      $('prepayMonthLabel').textContent = pMonth;
+
+      if (pAmt > 0 && pMonth >= 1 && pMonth <= n) {
+        const withPrepay = buildSchedule(P, annualRate, n, { amount: pAmt, month: pMonth });
+        const interestSaved = base.totalInterest - withPrepay.totalInterest;
+        const monthsSaved = base.monthsTaken - withPrepay.monthsTaken;
+
+        $('prepayResultAmt').textContent = fmt(pAmt);
+        $('prepayResultMonth').textContent = pMonth;
+        $('prepaySavedInterest').textContent = fmt(Math.max(interestSaved, 0));
+        $('prepaySavedMonths').textContent = Math.max(monthsSaved, 0) + ' months';
+        $('prepayResult').classList.add('show');
+
+        scheduleRows = withPrepay.rows;
+      } else {
+        $('prepayResult').classList.remove('show');
+      }
+    } else {
+      $('prepayResult').classList.remove('show');
+    }
+
+    renderSchedule(scheduleRows);
+    window._lastCalc = { P, annualRate, n, emi: base.emi, totalInterest: base.totalInterest, totalPayment };
+  }
+
+  function renderSchedule(rows) {
+    const tbody = $('scheduleTableBody');
+    tbody.innerHTML = rows.map(r => `
+      <tr class="${r.prepaid ? 'prepay-row' : ''}">
+        <td>${r.month}${r.prepaid ? ' ★' : ''}</td>
+        <td>${fmt(r.emi)}</td>
+        <td>${fmt(r.principal)}</td>
+        <td>${fmt(r.interest)}</td>
+        <td>${fmt(r.balance)}</td>
+      </tr>
+    `).join('');
+  }
+
+  $('scheduleToggle').addEventListener('click', () => {
+    const body = $('scheduleBody');
+    const isOpen = body.classList.toggle('show');
+    $('scheduleIcon').textContent = isOpen ? 'Hide table' : 'Show table';
+  });
+
+  $('copyBtn').addEventListener('click', () => {
+    const c = window._lastCalc;
+    if (!c) return;
+    const text = `EMI Calculator Summary
+Loan amount: ${fmt(c.P)}
+Interest rate: ${c.annualRate}% p.a.
+Tenure: ${c.n} months
+Monthly EMI: ${fmt(c.emi)}
+Total interest: ${fmt(c.totalInterest)}
+Total payment: ${fmt(c.totalPayment)}
+Generated by EMI Calculator — Built for Digital Heroes (digitalheroesco.com)`;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = $('copyBtn');
+      const original = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = original; }, 1500);
+    });
+  });
+
+  calculate();
+</script>
+</body>
+</html>
